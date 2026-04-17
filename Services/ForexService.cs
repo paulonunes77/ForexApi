@@ -5,6 +5,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ForexApi.Services
 {
+    /// <summary>
+    /// Handles business logic for foreign exchange operations, 
+    /// including database persistence and external API integration.
+    /// </summary>
     public class ForexService
     {
         private readonly AppDbContext _db;
@@ -18,7 +22,13 @@ namespace ForexApi.Services
             _http = http;
             _mqService = mqService;
         }
-
+        
+        /// <summary>
+        /// Retrieves the exchange rate for a specific currency pair.
+        /// </summary>
+        /// <param name="from">The base currency code.</param>
+        /// <param name="to">The target currency code.</param>
+        /// <returns>The exchange rate if found; otherwise, null.</returns>
         public async Task<ExchangeRate?> GetRateAsync(string from, string to)
         {
             var id = $"{from}-{to}".ToUpper();
@@ -51,7 +61,14 @@ namespace ForexApi.Services
 
             return newRate;
         }
-
+        
+        /// <summary>
+        /// Updates an existing currency pair rate in the database.
+        /// </summary>
+        /// <param name="id">The pair identifier (e.g., USD-EUR)</param>
+        /// <param name="bid">The new bid price</param>
+        /// <param name="ask">The new ask price</param>
+        /// <returns>True if the update was successful; otherwise, false.</returns>
         public async Task<bool> UpdateRateAsync(string id, decimal bid, decimal ask)
         {
             var rate = await _db.Rates.FindAsync(id.ToUpper());
@@ -64,7 +81,12 @@ namespace ForexApi.Services
             await _db.SaveChangesAsync();
             return true;
         }
-
+        
+        /// <summary>
+        /// Deletes a currency pair rate from the system.
+        /// </summary>
+        /// <param name="id">The pair identifier to remove</param>
+        /// <returns>True if the deletion was successful; otherwise, false.</returns>
         public async Task<bool> DeleteRateAsync(string id)
         {
             var rate = await _db.Rates.FindAsync(id.ToUpper());
@@ -78,6 +100,7 @@ namespace ForexApi.Services
     }
 
     #region ..::HELPERS::..
+
     public class AlphaVantageResponse
     {
         [System.Text.Json.Serialization.JsonPropertyName("Realtime Currency Exchange Rate")]

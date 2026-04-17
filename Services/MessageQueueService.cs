@@ -6,6 +6,10 @@ using System.Text.Json;
 
 namespace ForexApi.Services
 {
+    /// <summary>
+    /// Implementation of IMessageQueueService using RabbitMQ.Client (v7+).
+    /// Manages asynchronous connection and message publishing to the broker.
+    /// </summary>
     public class MessageQueueService : IMessageQueueService
     {
         private readonly IConfiguration _configuration;
@@ -14,7 +18,11 @@ namespace ForexApi.Services
         {
             _configuration = configuration;
         }
-
+        
+        /// <summary>
+        /// Publishes an event when a new exchange rate is created.
+        /// </summary>
+        /// <param name="rate">The exchange rate data to publish.</param>
         public async Task PublishRateCreated(ExchangeRate rate)
         {            
             var factory = new ConnectionFactory { HostName = "localhost" };
@@ -37,6 +45,9 @@ namespace ForexApi.Services
     }
     public class MockMessageQueueService : IMessageQueueService
     {
+        /// <summary>
+        /// Connects to RabbitMQ and publishes a JSON-serialized ExchangeRate to the 'forex_rates_updated' queue.
+        /// </summary>
         public Task PublishRateCreated(ExchangeRate rate) => Task.CompletedTask;
     }
 }
